@@ -540,7 +540,7 @@
       "dai_ca_dep": [25, 2],
       "map_tra_sua": [25, 2],
       "co_ba_ganh": [25, 2],
-      "su_phu_mi": [35, 1],
+      "su_phu_mi": [35, 2],
       "be_ti": [25, 2],
       "shipper": [20, 2],
       "cu_rua": [25, 2]

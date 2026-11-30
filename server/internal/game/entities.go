@@ -280,7 +280,6 @@ type Item struct {
 type channelState struct {
 	until float64
 	kind  string
-	at    Vec
 }
 
 // ObstacleState is the dynamic state of a destructible obstacle (spec §8.2).

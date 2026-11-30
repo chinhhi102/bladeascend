@@ -275,7 +275,7 @@ func (g *Game) regenSwords(dt float64) {
 // yên 0,8 giây nên nó cũng có cách chống lại (mục 3): chém chết bà trong lúc lấy hơi.
 func castLoaPhuong(g *Game, p *Player, _ Vec) {
 	secs := g.skillNum("loa_channel")
-	p.channel = channelState{until: g.Time + secs, kind: "loa", at: p.Pos}
+	p.channel = channelState{until: g.Time + secs, kind: "loa"}
 	// Đặt thẳng `Status` chứ không qua `ApplyStatus` — xem ghi chú ở `castRuNgu`.
 	p.Status[StSing] = p.channel.until
 	g.statusStart(nil, p, StSing, secs)
@@ -339,7 +339,7 @@ func (g *Game) vacuumInto(p *Player, r float64) int {
 // kết quả trận, đúng cái §6.3 "Nguyên tắc thiết kế" mục 1 gọi là hiệu ứng phụ.
 func castRuNgu(g *Game, p *Player, _ Vec) {
 	secs := g.skillNum("ru_ngu_channel")
-	p.channel = channelState{until: g.Time + secs, kind: "ru_ngu", at: p.Pos}
+	p.channel = channelState{until: g.Time + secs, kind: "ru_ngu"}
 	// Đặt thẳng `Status` chứ không qua `ApplyStatus`: `ApplyStatus` lấy mốc XA HƠN giữa cũ
 	// và mới (chống khoá cứng), nhưng hát ru phải khớp CHÍNH XÁC với `p.channel.until` —
 	// lệch nhau là client giữ chân người chơi lâu hơn server, hoặc ngược lại.
@@ -475,7 +475,7 @@ func (g *Game) giantOff(p *Player) {
 //     cả chiêu lẫn lượt.
 func castHutMi(g *Game, p *Player, _ Vec) {
 	secs := g.skillNum("hut_mi_channel")
-	p.channel = channelState{until: g.Time + secs, kind: "hut_mi", at: p.Pos}
+	p.channel = channelState{until: g.Time + secs, kind: "hut_mi"}
 	p.Status[StSing] = p.channel.until
 	g.statusStart(nil, p, StSing, secs)
 	g.emit(Event{Kind: "SkillEffect", A: p.ID, S: "hut_mi_hup", F: float32(secs),

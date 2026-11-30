@@ -44,10 +44,15 @@ func TestSkillStartsWithOneAndRecharges(t *testing.T) {
 // Mỗi nhân vật đúng hồi chiêu + lượt tối đa trong bảng spec; Tiên giới +1, rớt về cắt bớt.
 func TestSkillCooldownTableAndTien(t *testing.T) {
 	g := skillGame(t)
-	// v6.48: lấy Ông Ba Võng (25s × 2) làm CHUẨN. Mạnh hơn chuẩn thì hồi lâu hơn hoặc ít
-	// lượt hơn (Sư Phụ 35s × 1), yếu hơn thì hồi nhanh hơn (Shipper 20s).
+	// v6.48: lấy Ông Ba Võng (25s × 2) làm CHUẨN. Mạnh hơn chuẩn thì hồi lâu hơn (Sư Phụ
+	// 35s), yếu hơn thì hồi nhanh hơn (Shipper 20s).
+	//
+	// **Tích tối đa là 2 cho MỌI nhân vật** (§6.3). Sư Phụ từng là 35s × 1, nhưng v6.56 đổi
+	// thành "tích 2 lượt" — và cả `config/game.json` lẫn chính bài test này đều bỏ sót, nên
+	// bài test đi khoá đúng con số sai suốt từ đó. Một bảng số trong test mà chép tay từ
+	// spec thì nó chỉ gác được tới lần spec đổi tiếp theo.
 	want := map[string][2]float64{"a_hon": {25, 2}, "ba_tam_loa": {25, 2}, "ong_ba_vong": {25, 2},
-		"dai_ca_dep": {25, 2}, "map_tra_sua": {25, 2}, "co_ba_ganh": {25, 2}, "su_phu_mi": {35, 1},
+		"dai_ca_dep": {25, 2}, "map_tra_sua": {25, 2}, "co_ba_ganh": {25, 2}, "su_phu_mi": {35, 2},
 		"be_ti": {25, 2}, "shipper": {20, 2}, "cu_rua": {25, 2}}
 	for ch, w := range want {
 		p := put(g, ch, Vec{X: 3000, Y: 3000}, 10, 1)

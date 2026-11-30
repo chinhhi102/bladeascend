@@ -1196,6 +1196,29 @@ không bao giờ dịch, bài "đạt" vì cú đẩy không xảy ra; (2) đo "
 NHÂN (kiếm địch tụt) — va kiếm thường cũng mài mất kiếm, nên bài đỏ oan ba lượt liền. Bản
 cuối không có nạn nhân nào: đọc thẳng SỰ KIỆN kết thúc mà server phát ra.
 
+### 30/11 — Q58 chốt: KHÔNG cái nào mất chiêu · Sư Phụ Mì tích 2 lượt (sót từ v6.56)
+
+**Q58 — chủ dự án chốt: "không có cái nào mất chiêu hết".** Gỡ hẳn luật "dịch quá `BodyR`
+thì huỷ chiêu" trong `updateChannel` — luật đó chưa bao giờ có trong spec. Bị đẩy giữa nhịp
+chờ thì chiêu **vẫn phát, nổ ở chỗ mới**: ba hàm `finish*` vốn đã tính phạm vi từ `p.Pos`
+lúc KẾT THÚC, nên không phải sửa thêm gì. Chỉ còn hai đường dừng, cả hai đúng chữ §6.3:
+**chết** và **đang qua cổng**. `channel.at` thành vô dụng → bỏ khỏi `channelState`.
+
+Khoá bằng hai bài test: `TestPushDoesNotCancelChannel` (đẩy xa gấp 4 `BodyR`, cả ba chiêu vẫn
+phát, lượt trừ đúng 1, không có `*_huy`) và `TestChannelStillDiesOnDeathAndTransit`. Bản sửa
+"ghim người trên băng" hôm 28/11 vẫn giữ — §6.3 nói "đứng yên", và nó giữ client khớp server.
+
+**Sư Phụ Mì: CHƯA sửa, nay sửa.** Spec v6.56 đổi thành "tích 2 lượt" và bảng §6.3 ghi
+`35s | 2`, nhưng `config/game.json` vẫn `[35, 1]` — và `TestSkillCooldownTableAndTien` đi
+**khoá đúng con số sai** suốt từ đó, vì nó chép tay bảng spec vào một `map` trong test. Chủ
+dự án phải tự hỏi "sửa chưa?" mới lộ ra.
+
+Nên ngoài việc sửa config, thêm `TestSkillCooldownsMatchSpecTable`: đọc THẲNG bảng §6.3 trong
+`docs/_raw/GAME_SPEC.md` rồi so với config. Spec đổi là nó đỏ ngay; không đọc được bảng cũng
+đỏ (một cổng tự tắt khi không hiểu dữ liệu vào thì tệ hơn là không có cổng). Đã thử bài có
+răng: trả config về `[35, 1]` thì nó đỏ với đúng một dòng *"config [35, 1] ≠ spec §6.3
+[35, 2]"*.
+
 ## Việc tiếp theo
 
 > Chỉ để ở đây việc CHƯA xong. Mục đã chốt thì xoá ngay — một dòng cũ sót lại là lần sau có

@@ -93,18 +93,29 @@ func (g *Game) updateSkillState(dt float64) {
 	}
 }
 
-// updateChannel lo chiêu đang "hát" dở: tới hạn thì phát, đi khỏi chỗ thì mất.
+// updateChannel lo chiêu đang "hát" dở: tới hạn thì phát.
 //
-// Huỷ vì DỊCH CHUYỂN cũng tính, không chỉ vì bị chém: `MoveSpeed` đã đặt tốc 0 trong lúc
-// hát, nhưng đẩy lùi (Loa Phường, đòn bể kiếm), trượt trên băng và vỏ chuối đều dịch người
-// mà không qua `MoveSpeed`. Spec nói "đứng yên 0.5s" — ai đẩy được Ông Ba Võng ra khỏi chỗ
-// thì cũng phá được câu hát.
+// ── Bị ĐẨY KHÔNG còn làm mất chiêu (Q58, chủ dự án chốt 30/11) ──────────────────────────
+//
+// Bản trước huỷ chiêu khi người dùng dịch quá `BodyR` khỏi chỗ bấm, với lý lẽ "ai đẩy được
+// Ông Ba Võng ra khỏi chỗ thì cũng phá được câu hát". Luật đó KHÔNG có trong spec: §6.3 cho
+// cả ba chiêu chỉ một cách mất — **bị chém chết** (Ông Ba thêm ca "bị chém trúng mà có khiên
+// Kim Cang đỡ"). Chủ dự án chốt: **không cái nào mất chiêu hết**.
+//
+// Nên giờ chỉ còn hai đường dừng, và cả hai đều không phải "mất chiêu" theo nghĩa người
+// chơi mất lượt oan:
+//
+//   - CHẾT — người chết thì không còn gì để phát (đúng chữ spec);
+//   - ĐANG QUA CỔNG — nhân vật không còn ở khu này, chiêu nổ ở đây là nổ vào chỗ trống.
+//
+// Bị đẩy thì chiêu vẫn phát, chỉ là **nổ ở chỗ mới**: `finishLoa`/`finishRuNgu`/`finishHutMi`
+// đều tính phạm vi từ `p.Pos` lúc KẾT THÚC, nên không phải sửa gì thêm ở chúng.
 func (g *Game) updateChannel(p *Player) {
 	if p.channel.kind == "" {
 		return
 	}
-	if p.Dead || p.InTransit(g.Time) || p.Pos.Dist(p.channel.at) > g.BodyR(p) {
-		g.cancelChannel(p, "moved")
+	if p.Dead || p.InTransit(g.Time) {
+		g.cancelChannel(p, "dead-or-transit")
 		return
 	}
 	if g.Time < p.channel.until {
