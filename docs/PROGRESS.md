@@ -1219,6 +1219,25 @@ Nên ngoài việc sửa config, thêm `TestSkillCooldownsMatchSpecTable`: đọ
 răng: trả config về `[35, 1]` thì nó đỏ với đúng một dòng *"config [35, 1] ≠ spec §6.3
 [35, 2]"*.
 
+### 30/11 — bài 2 giờ của Q57 đã chạy (đêm 26/11): KHÔNG bão hoà → rò rỉ thật
+
+Mục cron một lần nổ đúng 02:00 đêm 26/11, chạy sạch 130 phút (0% mẫu máy bận, 120/120 lượt
+đổi khu thật, 26/26 lượt chết) rồi tự xoá mục cron như thiết kế.
+
+**Phán quyết theo luật đã ghi TRƯỚC khi chạy: KHÔNG BÃO HOÀ.** Trong 40 phút cuối, buffer gom
+lô còn tăng **+216 KB/phút** (KTC [139,7; 292,5]) và chạm **47,4 MB**; heap tăng **+0,208
+MB/phút** — tức gần như toàn bộ phần heap còn tăng là buffer gom lô, không còn nguồn thứ năm
+đáng kể. Dốc heap theo khối giảm dần (0,73 · 0,56 · 0,37 · 0,27 · 0,22) nhưng **không về 0**:
+**dự đoán "sẽ bão hoà" của cả chủ dự án và tôi đều sai.**
+
+Và nó **không phải "nhiều batcher hơn"**: số `GraphicsContext` sống đứng yên (KTC ôm qua 0).
+Thứ tăng là **vật mượn từ `BigPool` mà không trả: +13,2/phút** với KTC rất chặt — hơn 1 600
+vật trong hai tiếng, mỗi vật ≈ 16 KB bộ đệm, và `shrinkToFit: false` nên cái đã phình không
+nhả.
+
+→ **Q59** ghi ba hướng sửa kèm đề xuất (nướng decor tĩnh của `mapView.under` thành texture).
+Chưa đụng gì vào cách vẽ: §13.9 vẫn ĐỎ vì cổng dốc, deploy vẫn bị chặn.
+
 ## Việc tiếp theo
 
 > Chỉ để ở đây việc CHƯA xong. Mục đã chốt thì xoá ngay — một dòng cũ sót lại là lần sau có
@@ -1240,9 +1259,9 @@ răng: trả config về `[35, 1]` thì nó đỏ với đúng một dòng *"con
    bàn — B13b.
 8. **K8s §3/§4** (Kustomize base + overlays, GitHub Actions + Argo CD, `docs/K8S_RUNBOOK.md`,
    `docs/K8S_SETUP.md`) — §1 đã xong, phần còn lại hoãn sau đợt VRAM và chưa bắt đầu.
-9. **Rò rỉ heap: đã sửa 3 nguyên nhân (−52%), còn nguyên nhân 4 chờ anh quyết (Q57)** —
-   35,6/35,8 MB phần còn lại là buffer gom lô của Pixi. Việc tiếp theo là **một lượt đo 2
-   giờ** để biết nó bão hoà hay không; chỉ khi KHÔNG bão hoà mới đụng tới cách vẽ (gom decor
-   tĩnh / `batchMode`), và cả hai hướng đó cần anh duyệt vì chúng đổi hình.
+9. **Rò rỉ heap: đã sửa 3 nguyên nhân (−52%); nguyên nhân 4 đã đo xong và là rò rỉ THẬT** —
+   bài 2 giờ (26/11) cho **không bão hoà**: buffer gom lô +216 KB/phút trong 40 phút cuối,
+   bằng gần đúng toàn bộ dốc heap còn lại. **Q59** chờ anh chọn hướng sửa (đề xuất: nướng
+   decor tĩnh của `mapView.under` thành texture — nó đổi cách vẽ nên cần anh duyệt).
 10. **Sửa một dòng spec** (Q55): §13.9 mục "Lịch chạy" còn ghi "bài rò rỉ client 30 phút",
     v6.57 đã đổi thành 60. Code đang chạy theo 60.

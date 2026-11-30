@@ -2352,6 +2352,36 @@ Số batcher tăng theo số **GraphicsContext còn sống**, mà cảnh đang g
 0,43 · 0,34) — dạng của một đại lượng đang **bão hoà**. Nếu nó dừng quanh ~40 MB thì đây là
 **mức nền cao**, không phải rò rỉ vô hạn, và cách xử lý khác hẳn.
 
+#### Kết quả bài 2 giờ (26/11, 02:00 theo cron một lần): **KHÔNG BÃO HOÀ**
+
+Bài chạy sạch: build `1cf13da`, 130 phút, **0% mẫu máy bận** (đỉnh 1,10/nhân), kiểm hành động
+**120/120 lượt đổi khu thật** trong cửa sổ và **26/26 lượt chết**, kết thúc khu 0.
+
+Phán quyết theo đúng luật đã ghi TRƯỚC khi chạy (`leaksaturation.mjs`, cửa sổ 40 phút cuối):
+
+| chỉ số | TB | đầu → cuối | dốc/phút | KTC 95% | kết luận |
+|---|---:|---|---:|---|---|
+| **buffer gom lô (KB)** | 35 902 | 37 736 → **47 422** | **+216,1** | [139,7; 292,5] | **CÒN TĂNG** (+24,1%/40 phút) |
+| tất cả buffer (KB) | 36 161 | 37 994 → 47 821 | +217,8 | [141,1; 294,5] | còn tăng |
+| bể Pixi đã cấp phát | 4 444 | 4 193 → 4 732 | +13,2 | [13,09; 13,31] | còn tăng |
+| **GraphicsContext sống** | 264 | 346 → 363 | +0,96 | [−0,42; 2,33] | **đứng yên** |
+| heapMB (đọc kèm) | 117,0 | 112,0 → 123,5 | **+0,208** | [0,166; 0,250] | còn tăng |
+
+**Hai con số nói gần hết câu chuyện:** trong 40 phút cuối, buffer gom lô tăng **+216 KB/phút**
+= **+0,21 MB/phút**, và heap tăng **+0,208 MB/phút**. Tức là ở đoạn đã ổn định, **gần như
+TOÀN BỘ phần heap còn tăng là buffer gom lô** — không còn nguồn thứ năm nào đáng kể.
+
+**Và nó không phải "nhiều batcher hơn":** số `GraphicsContext` sống **đứng yên** (KTC ôm qua
+0). Thứ tăng là **bể `BigPool` đã cấp phát: +13,2 vật/phút với KTC rất chặt** [13,09; 13,31] —
+hơn 1 600 vật trong hai tiếng. Mỗi vật mượn mà không trả kéo theo một bộ đệm đỉnh, và
+`shrinkToFit: false` nên cái đã phình thì không nhả. Chia ra ≈ **16 KB mỗi vật mượn**.
+
+Dốc heap theo 5 khối (24 phút/khối): **0,73 · 0,56 · 0,37 · 0,27 · 0,22** — giảm dần nhưng
+**không về 0**. Đó đúng là hình của một rò rỉ chậm dần, không phải của một đại lượng bão hoà:
+dự đoán "nó sẽ dừng quanh 40 MB" của cả chủ dự án và tôi đều **sai**.
+
+→ Theo đúng luật đã chốt: **đây là rò rỉ thật**, nên giờ mới tới lúc bàn cách vẽ — **Q59**.
+
 → **Q57 — chủ dự án duyệt (v6.59): đo một lượt 2 giờ TRƯỚC, không đụng VFX/decor.**
 
 **Phân định, ghi TRƯỚC khi chạy** (yêu cầu của chủ dự án: "để lượt đo không kết thúc bằng
